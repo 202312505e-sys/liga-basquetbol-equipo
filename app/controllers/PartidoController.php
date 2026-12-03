@@ -60,6 +60,85 @@ class PartidoController
         ]);
     }
 
+    public function editar(): void
+    {
+        requerirAdmin();
+
+        $id      = (int) ($_GET['id'] ?? 0);
+        $actual  = $this->partidos->buscar($id);
+
+        if (!$actual || $actual['estado'] !== 'programado') {
+            flash('error', 'Solo se pueden editar partidos programados.');
+            redirigir('partido');
+        }
+
+        $partido = [
+            'local_id'     => (string) $actual['local_id'],
+            'visitante_id' => (string) $actual['visitante_id'],
+            'fecha'        => date('Y-m-d\TH:i', strtotime($actual['fecha'])),
+            'lugar'        => (string) $actual['lugar'],
+        ];
+        $errores = [];
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $partido = [
+                'local_id'     => trim($_POST['local_id'] ?? ''),
+                'visitante_id' => trim($_POST['visitante_id'] ?? ''),
+                'fecha'        => trim($_POST['fecha'] ?? ''),
+                'lugar'        => trim($_POST['lugar'] ?? ''),
+            ];
+            $errores = $this->validarProgramacion($partido);
+
+            if (!$errores) {
+                $fecha = DateTime::createFromFormat('Y-m-d\TH:i', $partido['fecha']);
+
+                $this->partidos->actualizar($id, [
+                    'local_id'     => (int) $partido['local_id'],
+                    'visitante_id' => (int) $partido['visitante_id'],
+                    'fecha'        => $fecha->format('Y-m-d H:i:s'),
+                    'lugar'        => $partido['lugar'] === '' ? null : $partido['lugar'],
+                ]);
+                flash('exito', 'Partido actualizado correctamente.');
+                redirigir('partido');
+            }
+        }
+
+        vista('partidos/editar', [
+            'titulo'  => 'Editar partido',
+            'id'      => $id,
+            'partido' => $partido,
+            'errores' => $errores,
+            'equipos' => $this->equipos->todos(),
+        ]);
+    }
+
+    public function cancelar(): void
+    {
+        requerirAdmin();
+
+        $id      = (int) ($_GET['id'] ?? 0);
+        $partido = $this->partidos->buscar($id);
+
+        if (!$partido || $partido['estado'] !== 'programado') {
+            flash('error', 'Solo se pueden cancelar partidos programados.');
+            redirigir('partido');
+        }
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if ($this->partidos->cancelar($id)) {
+                flash('exito', 'Partido cancelado correctamente.');
+            } else {
+                flash('error', 'No se pudo cancelar el partido.');
+            }
+            redirigir('partido');
+        }
+
+        vista('partidos/cancelar', [
+            'titulo'  => 'Cancelar partido',
+            'partido' => $partido,
+        ]);
+    }
+
     public function registrarResultado(): void
     {
         requerirAdmin();
@@ -67,7 +146,7 @@ class PartidoController
         $id      = (int) ($_GET['id'] ?? 0);
         $partido = $this->partidos->buscar($id);
 
-        if (!$partido) {
+        if (!$partido || $partido['estado'] === 'cancelado') {
             flash('error', 'El partido no existe.');
             redirigir('partido');
         }
