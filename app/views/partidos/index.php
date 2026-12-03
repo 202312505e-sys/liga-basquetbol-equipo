@@ -36,6 +36,8 @@
                         <td>
                             <?php if ($p['estado'] === 'programado'): ?>
                                 <a href="<?= e(url('partido', 'registrarResultado', ['id' => $p['id']])) ?>">Registrar resultado</a>
+                                | <a href="<?= e(url('partido', 'editar', ['id' => $p['id']])) ?>">Editar</a>
+                                | <a href="<?= e(url('partido', 'cancelar', ['id' => $p['id']])) ?>">Cancelar</a>
                             <?php endif; ?>
                         </td>
                     <?php endif; ?>
