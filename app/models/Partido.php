@@ -15,7 +15,7 @@ class Partido
 
     public function todos(): array
     {
-        return $this->pdo->query(self::CONSULTA . ' ORDER BY p.fecha DESC')->fetchAll();
+        return $this->pdo->query(self::CONSULTA . " WHERE p.estado <> 'cancelado' ORDER BY p.fecha DESC")->fetchAll();
     }
 
     /**
@@ -48,6 +48,31 @@ class Partido
             $datos['fecha'],
             $datos['lugar'],
         ]);
+    }
+
+    public function actualizar(int $id, array $datos): bool
+    {
+        $sql = "UPDATE partidos
+                SET local_id = ?, visitante_id = ?, fecha = ?, lugar = ?
+                WHERE id = ? AND estado = 'programado'";
+
+        return $this->pdo->prepare($sql)->execute([
+            $datos['local_id'],
+            $datos['visitante_id'],
+            $datos['fecha'],
+            $datos['lugar'],
+            $id,
+        ]);
+    }
+
+    public function cancelar(int $id): bool
+    {
+        $sql = "UPDATE partidos SET estado = 'cancelado' WHERE id = ? AND estado = 'programado'";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([$id]);
+
+        return $stmt->rowCount() === 1;
     }
 
     public function registrarResultado(int $id, int $pl, int $pv): bool
