@@ -18,6 +18,18 @@ class Partido
         return $this->pdo->query(self::CONSULTA . ' ORDER BY p.fecha DESC')->fetchAll();
     }
 
+    /**
+     * Próximos partidos: solo "programado" con fecha futura,
+     * del más cercano al más lejano.
+     */
+    public function proximos(int $limite = 5): array
+    {
+        $sql = self::CONSULTA . " WHERE p.estado = 'programado' AND p.fecha > NOW()
+                                  ORDER BY p.fecha ASC LIMIT " . max(1, $limite);
+
+        return $this->pdo->query($sql)->fetchAll();
+    }
+
     public function buscar(int $id): ?array
     {
         $stmt = $this->pdo->prepare(self::CONSULTA . ' WHERE p.id = ?');
