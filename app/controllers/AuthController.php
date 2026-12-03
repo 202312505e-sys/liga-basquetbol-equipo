@@ -1,3 +1,4 @@
+
 <?php
 class AuthController
 {
@@ -76,10 +77,64 @@ class AuthController
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             redirigir('inicio');
         }
-        unset($_SESSION['usuario_id'], $_SESSION['usuario_nombre'], $_SESSION['usuario_rol']);
+
+        unset(
+            $_SESSION['usuario_id'],
+            $_SESSION['usuario_nombre'],
+            $_SESSION['usuario_rol']
+        );
+
         session_regenerate_id(true);
 
         flash('exito', 'Sesión cerrada.');
         redirigir('inicio');
+    }
+
+    public function cambiarPassword(): void
+    {
+        if (!estaLogueado()) {
+            flash('error', 'Debes iniciar sesión.');
+            redirigir('auth', 'login');
+        }
+
+        $errores = [];
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $actual = $_POST['password_actual'] ?? '';
+            $nueva = $_POST['password_nueva'] ?? '';
+            $confirmacion = $_POST['password_confirmacion'] ?? '';
+
+            $modelo = new Usuario();
+            $usuario = $modelo->buscarPorId(
+                (int) $_SESSION['usuario_id']
+            );
+
+            if (!$usuario || !password_verify($actual, $usuario['password_hash'])) {
+                $errores[] = 'La contraseña actual es incorrecta.';
+            }
+
+            if (strlen($nueva) < 6) {
+                $errores[] = 'La nueva contraseña debe tener al menos 6 caracteres.';
+            }
+
+            if ($nueva !== $confirmacion) {
+                $errores[] = 'Las nuevas contraseñas no coinciden.';
+            }
+
+            if (!$errores) {
+                $modelo->actualizarPassword(
+                    (int) $_SESSION['usuario_id'],
+                    $nueva
+                );
+
+                flash('exito', 'Contraseña actualizada correctamente.');
+                redirigir('inicio');
+            }
+        }
+
+        vista('auth/cambiar-password', [
+            'titulo' => 'Cambiar contraseña',
+            'errores' => $errores,
+        ]);
     }
 }
