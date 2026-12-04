@@ -11,21 +11,36 @@
             <select name="local_id" required>
                 <option value="">Elige un equipo</option>
                 <?php foreach ($equipos as $eq): ?>
-                    <option value="<?= e($eq['id']) ?>" <?= (string) $partido['local_id'] === (string) $eq['id'] ? 'selected' : '' ?>><?= e($eq['nombre']) ?></option>
+                    <option
+                        value="<?= e($eq['id']) ?>"
+                        <?= (int) $eq['cantidad_jugadores'] < 5 ? 'disabled' : '' ?>
+                        <?= (string) $partido['local_id'] === (string) $eq['id'] ? 'selected' : '' ?>
+                    >
+                        <?= e($eq['nombre']) ?> (<?= e($eq['cantidad_jugadores']) ?>/5)
+                    </option>
                 <?php endforeach; ?>
             </select>
         </label>
+
         <label>Equipo visitante
             <select name="visitante_id" required>
                 <option value="">Elige un equipo</option>
                 <?php foreach ($equipos as $eq): ?>
-                    <option value="<?= e($eq['id']) ?>" <?= (string) $partido['visitante_id'] === (string) $eq['id'] ? 'selected' : '' ?>><?= e($eq['nombre']) ?></option>
+                    <option
+                        value="<?= e($eq['id']) ?>"
+                        <?= (int) $eq['cantidad_jugadores'] < 5 ? 'disabled' : '' ?>
+                        <?= (string) $partido['visitante_id'] === (string) $eq['id'] ? 'selected' : '' ?>
+                    >
+                        <?= e($eq['nombre']) ?> (<?= e($eq['cantidad_jugadores']) ?>/5)
+                    </option>
                 <?php endforeach; ?>
             </select>
         </label>
+
         <label>Fecha y hora
             <input type="datetime-local" name="fecha" value="<?= e($partido['fecha']) ?>" required>
         </label>
+
         <label>Lugar (opcional)
             <input type="text" name="lugar" value="<?= e($partido['lugar']) ?>" maxlength="120">
         </label>
