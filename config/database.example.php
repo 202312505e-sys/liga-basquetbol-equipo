@@ -4,8 +4,8 @@
 return [
     'host'    => '127.0.0.1',   // usar 127.0.0.1 y no "localhost"
     'port'    => 3306,
-    'dbname'  => 'liga_basquetbol_equipo',
+    'dbname'  => 'liga_basquetbol',
     'user'    => 'root',
-    'pass'    => '',
+    'pass'    => 'TU_PASSWORD',
     'charset' => 'utf8mb4',
 ];
