@@ -29,4 +29,28 @@ class Usuario
             'visitante',
         ]);
     }
+
+    // Buscar un usuario por su ID
+    public function buscarPorId(int $id): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT * FROM usuarios WHERE id = ?'
+        );
+        $stmt->execute([$id]);
+        $fila = $stmt->fetch();
+
+        return $fila ?: null;
+    }
+
+    // Actualizar la contraseña del usuario
+    public function actualizarPassword(int $id, string $password): bool
+    {
+        $sql = 'UPDATE usuarios SET password_hash = ? WHERE id = ?';
+        $stmt = $this->pdo->prepare($sql);
+
+        return $stmt->execute([
+            password_hash($password, PASSWORD_DEFAULT),
+            $id,
+        ]);
+    }
 }
