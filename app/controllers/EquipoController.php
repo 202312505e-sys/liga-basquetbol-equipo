@@ -10,9 +10,12 @@ class EquipoController
 
     public function index(): void
     {
+        $busqueda = trim($_GET['q'] ?? '');
+
         vista('equipos/index', [
-            'titulo'  => 'Equipos',
-            'equipos' => $this->modelo->todos(),
+            'titulo'   => 'Equipos',
+            'equipos'  => $this->modelo->todos($busqueda),
+            'busqueda' => $busqueda,
         ]);
     }
 
