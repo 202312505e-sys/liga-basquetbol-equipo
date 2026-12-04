@@ -23,15 +23,13 @@
         <?php endif; ?>
     </form>
 
-    <?php if (empty($jugadores)): ?>
-        <p>Sin resultados</p>
-    <?php else: ?>
-        <!-- Aquí va tu tabla actual de jugadores -->
-    <?php endif; ?>
-
-    <?php if (!$jugadores): ?>
-        <p class="suave">Este equipo todavía no tiene jugadores.</p>
-    <?php else: ?>
+   <?php if (!$jugadores): ?>
+        <?php if (($busqueda ?? '') !== ''): ?>
+            <p class="suave">Sin resultados para "<?= e($busqueda) ?>".</p>
+        <?php else: ?>
+            <p class="suave">Este equipo todavía no tiene jugadores.</p>
+        <?php endif; ?>
+    <?php else: ?>    
         <table class="tabla">
             <thead>
                 <tr>

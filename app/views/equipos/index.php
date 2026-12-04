@@ -21,14 +21,12 @@
         <?php endif; ?>
     </form>
 
-    <?php if (empty($equipos)): ?>
-        <p>Sin resultados</p>
-    <?php else: ?>
-        <!-- Aquí va tu tabla actual de equipos -->
-    <?php endif; ?>
-
     <?php if (!$equipos): ?>
-        <p class="suave">Todavía no hay equipos registrados.</p>
+        <?php if (($busqueda ?? '') !== ''): ?>
+            <p class="suave">Sin resultados para "<?= e($busqueda) ?>".</p>
+        <?php else: ?>
+            <p class="suave">Todavía no hay equipos registrados.</p>
+        <?php endif; ?>
     <?php else: ?>
         <table class="tabla">
             <thead>
