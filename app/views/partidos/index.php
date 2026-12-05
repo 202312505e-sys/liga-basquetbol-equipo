@@ -1,6 +1,7 @@
 <section class="tarjeta">
     <div class="cabecera-lista">
         <h1>Partidos</h1>
+        <a href="<?= e(url('partido', 'historial')) ?>">Historial entre dos equipos</a>
         <?php if (esAdmin()): ?>
             <a class="boton" href="<?= e(url('partido', 'programar')) ?>">Programar partido</a>
         <?php endif; ?>
