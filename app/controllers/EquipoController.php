@@ -10,10 +10,9 @@ class EquipoController
 
     public function index(): void
     {
-        
-        $equipos = $this->modelo->todos();
+        $busqueda = trim($_GET['q'] ?? '');
+        $equipos  = $this->modelo->todos($busqueda);
 
-        
         $jugadores = new Jugador();
 
         foreach ($equipos as &$equipo) {
@@ -25,8 +24,9 @@ class EquipoController
         unset($equipo);
 
         vista('equipos/index', [
-            'titulo'  => 'Equipos',
-            'equipos' => $equipos,
+            'titulo'   => 'Equipos',
+            'equipos'  => $equipos,
+            'busqueda' => $busqueda,
         ]);
     }
 
