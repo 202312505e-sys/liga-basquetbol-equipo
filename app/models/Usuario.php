@@ -53,4 +53,17 @@ class Usuario
             $id,
         ]);
     }
+    public function todos(): array
+    {
+        $stmt = $this->pdo->query('SELECT id, nombre, email, rol FROM usuarios ORDER BY nombre');
+
+        return $stmt->fetchAll();
+    }
+
+    public function actualizarRol(int $id, string $rol): bool
+    {
+        $stmt = $this->pdo->prepare('UPDATE usuarios SET rol = ? WHERE id = ?');
+
+        return $stmt->execute([$rol, $id]);
+    }
 }
