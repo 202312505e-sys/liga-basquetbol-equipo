@@ -4,7 +4,7 @@
         <?php if (esAdmin()): ?>
             <a class="boton" href="<?= e(url('equipo', 'crear')) ?>">Nuevo equipo</a>
         <?php endif; ?>
-    </div>   
+    </div>
 
     <?php
     $urlEquipos = url('equipo');
@@ -35,6 +35,7 @@
                     <th>Ciudad</th>
                     <th>Entrenador</th>
                     <th>Fundado</th>
+                    <th>Jugadores</th>
                     <?php if (esAdmin()): ?><th>Acciones</th><?php endif; ?>
                 </tr>
             </thead>
@@ -45,6 +46,7 @@
                         <td><?= e($equipo['ciudad']) ?></td>
                         <td><?= e($equipo['entrenador']) ?></td>
                         <td><?= e($equipo['fundado_en']) ?></td>
+                        <td><?= e($equipo['cantidad_jugadores']) ?>/12</td>
                         <?php if (esAdmin()): ?>
                             <td class="acciones">
                                 <a href="<?= e(url('equipo', 'editar', ['id' => $equipo['id']])) ?>">Editar</a>

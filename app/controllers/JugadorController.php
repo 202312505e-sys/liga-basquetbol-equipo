@@ -149,6 +149,10 @@ class JugadorController
     {
         $errores = [];
 
+        if ($jugadorId === 0 && $this->modelo->contarPorEquipo($equipoId) >= 12) {
+            $errores[] = 'Este equipo ya tiene 12 jugadores. No puedes agregar más.';
+        }
+
         if ($datos['nombre'] === '') {
             $errores[] = 'El nombre es obligatorio.';
         } elseif (mb_strlen($datos['nombre']) > 80) {
