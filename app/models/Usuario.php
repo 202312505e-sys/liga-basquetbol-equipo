@@ -10,7 +10,9 @@ class Usuario
 
     public function buscarPorEmail(string $email): ?array
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM usuarios WHERE email = ?');
+        $stmt = $this->pdo->prepare(
+            'SELECT * FROM usuarios WHERE email = ?'
+        );
         $stmt->execute([$email]);
         $fila = $stmt->fetch();
 
@@ -30,7 +32,7 @@ class Usuario
         ]);
     }
 
-    // Buscar un usuario por su ID
+    
     public function buscarPorId(int $id): ?array
     {
         $stmt = $this->pdo->prepare(
@@ -42,7 +44,7 @@ class Usuario
         return $fila ?: null;
     }
 
-    // Actualizar la contraseña del usuario
+   
     public function actualizarPassword(int $id, string $password): bool
     {
         $sql = 'UPDATE usuarios SET password_hash = ? WHERE id = ?';
@@ -52,5 +54,96 @@ class Usuario
             password_hash($password, PASSWORD_DEFAULT),
             $id,
         ]);
+    }
+
+    
+    public function obtenerIntentosLogin(string $email): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT * FROM intentos_login WHERE email = ?'
+        );
+        $stmt->execute([$email]);
+
+        return $stmt->fetch() ?: null;
+    }
+
+    
+    public function registrarIntentoFallido(string $email): void
+    {
+        $this->pdo->beginTransaction();
+
+        try {
+            $stmt = $this->pdo->prepare(
+                'SELECT * FROM intentos_login WHERE email = ? FOR UPDATE'
+            );
+            $stmt->execute([$email]);
+            $registro = $stmt->fetch();
+
+            if (!$registro) {
+                $stmt = $this->pdo->prepare(
+                    'INSERT INTO intentos_login (email, intentos)
+                     VALUES (?, 1)'
+                );
+                $stmt->execute([$email]);
+            } elseif (
+                $registro['bloqueado_hasta'] !== null &&
+                strtotime($registro['bloqueado_hasta']) <= time()
+            ) {
+                
+                $stmt = $this->pdo->prepare(
+                    'UPDATE intentos_login
+                     SET intentos = 1, bloqueado_hasta = NULL
+                     WHERE email = ?'
+                );
+                $stmt->execute([$email]);
+            } else {
+                $nuevosIntentos = (int) $registro['intentos'] + 1;
+                $bloqueadoHasta = $registro['bloqueado_hasta'];
+
+                if ($nuevosIntentos >= 3 && $bloqueadoHasta === null) {
+                    $bloqueadoHasta = date(
+                        'Y-m-d H:i:s',
+                        time() + 900
+                    );
+                }
+
+                $stmt = $this->pdo->prepare(
+                    'UPDATE intentos_login
+                     SET intentos = ?, bloqueado_hasta = ?
+                     WHERE email = ?'
+                );
+                $stmt->execute([
+                    $nuevosIntentos,
+                    $bloqueadoHasta,
+                    $email
+                ]);
+            }
+
+            $this->pdo->commit();
+        } catch (Throwable $e) {
+            $this->pdo->rollBack();
+            throw $e;
+        }
+    }
+
+    
+    public function reiniciarIntentosLogin(string $email): void
+    {
+        $stmt = $this->pdo->prepare(
+            'DELETE FROM intentos_login WHERE email = ?'
+        );
+        $stmt->execute([$email]);
+    }
+
+    
+    public function estaBloqueado(string $email): bool
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT COUNT(*) FROM intentos_login
+             WHERE email = ? AND bloqueado_hasta > NOW()'
+        );
+        $stmt->execute([$email]);
+
+        return (int) $stmt->fetchColumn() > 0;
     }
 }

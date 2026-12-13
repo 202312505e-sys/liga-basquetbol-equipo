@@ -4,12 +4,24 @@ class AuthController
     public function login(): void
     {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $email    = trim($_POST['email'] ?? '');
+            $email    = strtolower(trim($_POST['email'] ?? ''));
             $password = $_POST['password'] ?? '';
 
-            $usuario = (new Usuario())->buscarPorEmail($email);
+            $modelo = new Usuario();
+
+            
+            if ($modelo->estaBloqueado($email)) {
+                flash('error', 'Demasiados intentos. Intenta de nuevo en 15 minutos.');
+                vista('auth/login', ['titulo' => 'Iniciar sesión']);
+                return;
+            }
+
+            $usuario = $modelo->buscarPorEmail($email);
 
             if ($usuario && password_verify($password, $usuario['password_hash'])) {
+                
+                $modelo->reiniciarIntentosLogin($email);
+
                 session_regenerate_id(true);
                 $_SESSION['usuario_id']     = $usuario['id'];
                 $_SESSION['usuario_nombre'] = $usuario['nombre'];
@@ -19,7 +31,15 @@ class AuthController
                 redirigir('inicio');
             }
 
-            flash('error', 'Correo o contraseña incorrectos');
+           
+            $modelo->registrarIntentoFallido($email);
+
+            
+            if ($modelo->estaBloqueado($email)) {
+                flash('error', 'Demasiados intentos. Intenta de nuevo en 15 minutos.');
+            } else {
+                flash('error', 'Correo o contraseña incorrectos');
+            }
         }
 
         vista('auth/login', ['titulo' => 'Iniciar sesión']);
