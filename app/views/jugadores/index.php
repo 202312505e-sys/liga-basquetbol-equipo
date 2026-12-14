@@ -26,7 +26,7 @@
             <?php foreach ($jugadores as $j): ?>
                 <tr>
                     <td><?= e($j['dorsal']) ?></td>
-                    <td><?= e($j['nombre'] . ' ' . $j['apellido']) ?></td>
+                    <td><a href="<?= e(url('jugador', 'perfil', ['id' => $j['id']])) ?>"><?= e($j['nombre'] . ' ' . $j['apellido']) ?></a></td>
                     <td><?= e($j['posicion']) ?></td>
                     <td><?= $j['estatura_cm'] !== null ? e($j['estatura_cm']) . ' cm' : '' ?></td>
                     <td><?= e($j['fecha_nacimiento']) ?></td>

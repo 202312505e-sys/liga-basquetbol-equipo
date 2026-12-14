@@ -22,6 +22,27 @@ class JugadorController
             'jugadores' => $this->modelo->porEquipo((int) $equipo['id']),
         ]);
     }
+    
+    public function perfil(): void
+    {
+        $id      = (int) ($_GET['id'] ?? 0);
+        $jugador = $this->modelo->buscar($id);
+
+        if (!$jugador) {
+            flash('error', 'El jugador no existe.');
+            redirigir('equipo');
+        }
+
+        $equipo    = $this->equipos->buscar((int) $jugador['equipo_id']);
+        $promedios = (new Estadistica())->promediosPorJugador($id);
+
+        vista('jugadores/perfil', [
+            'titulo'    => $jugador['nombre'] . ' ' . $jugador['apellido'],
+            'jugador'   => $jugador,
+            'equipo'    => $equipo,
+            'promedios' => $promedios,
+        ]);
+    }
 
     public function crear(): void
     {
