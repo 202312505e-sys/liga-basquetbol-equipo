@@ -14,12 +14,14 @@ class JugadorController
 
     public function index(): void
     {
-        $equipo = $this->equipoDesdeUrl();
+        $equipo   = $this->equipoDesdeUrl();
+        $busqueda = trim($_GET['q'] ?? '');
 
         vista('jugadores/index', [
             'titulo'    => 'Jugadores de ' . $equipo['nombre'],
             'equipo'    => $equipo,
-            'jugadores' => $this->modelo->porEquipo((int) $equipo['id']),
+            'jugadores' => $this->modelo->porEquipo((int) $equipo['id'], $busqueda),
+            'busqueda'  => $busqueda,
         ]);
     }
 
