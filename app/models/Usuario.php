@@ -1,3 +1,4 @@
+
 <?php
 class Usuario
 {
@@ -32,7 +33,6 @@ class Usuario
         ]);
     }
 
-    
     public function buscarPorId(int $id): ?array
     {
         $stmt = $this->pdo->prepare(
@@ -44,7 +44,6 @@ class Usuario
         return $fila ?: null;
     }
 
-   
     public function actualizarPassword(int $id, string $password): bool
     {
         $sql = 'UPDATE usuarios SET password_hash = ? WHERE id = ?';
@@ -56,7 +55,8 @@ class Usuario
         ]);
     }
 
-    
+   
+
     public function obtenerIntentosLogin(string $email): ?array
     {
         $stmt = $this->pdo->prepare(
@@ -67,7 +67,6 @@ class Usuario
         return $stmt->fetch() ?: null;
     }
 
-    
     public function registrarIntentoFallido(string $email): void
     {
         $this->pdo->beginTransaction();
@@ -89,7 +88,6 @@ class Usuario
                 $registro['bloqueado_hasta'] !== null &&
                 strtotime($registro['bloqueado_hasta']) <= time()
             ) {
-                
                 $stmt = $this->pdo->prepare(
                     'UPDATE intentos_login
                      SET intentos = 1, bloqueado_hasta = NULL
@@ -126,7 +124,6 @@ class Usuario
         }
     }
 
-    
     public function reiniciarIntentosLogin(string $email): void
     {
         $stmt = $this->pdo->prepare(
@@ -135,7 +132,6 @@ class Usuario
         $stmt->execute([$email]);
     }
 
-    
     public function estaBloqueado(string $email): bool
     {
         $stmt = $this->pdo->prepare(
@@ -145,5 +141,24 @@ class Usuario
         $stmt->execute([$email]);
 
         return (int) $stmt->fetchColumn() > 0;
+    }
+
+
+    public function todos(): array
+    {
+        $stmt = $this->pdo->query(
+            'SELECT id, nombre, email, rol FROM usuarios ORDER BY nombre'
+        );
+
+        return $stmt->fetchAll();
+    }
+
+    public function actualizarRol(int $id, string $rol): bool
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE usuarios SET rol = ? WHERE id = ?'
+        );
+
+        return $stmt->execute([$rol, $id]);
     }
 }

@@ -16,6 +16,7 @@
                     <th>Ciudad</th>
                     <th>Entrenador</th>
                     <th>Fundado</th>
+                    <th>Jugadores</th>
                     <?php if (esAdmin()): ?><th>Acciones</th><?php endif; ?>
                 </tr>
             </thead>
@@ -26,12 +27,14 @@
                     <td><?= e($equipo['ciudad']) ?></td>
                     <td><?= e($equipo['entrenador']) ?></td>
                     <td><?= e($equipo['fundado_en']) ?></td>
+                    <td><?= e($equipo['cantidad_jugadores']) ?>/12</td>
+
                     <?php if (esAdmin()): ?>
                         <td class="acciones">
                             <a href="<?= e(url('equipo', 'editar', ['id' => $equipo['id']])) ?>">Editar</a>
                             <form method="post" action="<?= e(url('equipo', 'eliminar')) ?>"
                                   onsubmit="return confirm('¿Eliminar este equipo? También se borrarán sus jugadores.');">
-                                  <?= csrfCampo() ?>
+                                <?= csrfCampo() ?>
                                 <input type="hidden" name="id" value="<?= e($equipo['id']) ?>">
                                 <button class="boton-peligro" type="submit">Eliminar</button>
                             </form>

@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -21,6 +20,9 @@
             <a href="<?= url('equipo') ?>">Equipos</a>
             <a href="<?= url('partido') ?>">Partidos</a>
             <a href="<?= url('estadistica', 'posiciones') ?>">Estadísticas</a>
+            <?php if (esAdmin()): ?>
+                <a href="<?= url('usuario') ?>">Usuarios</a>
+            <?php endif; ?>
 
             <?php if (estaLogueado()): ?>
                 <span class="usuario"><?= e($_SESSION['usuario_nombre']) ?></span>
