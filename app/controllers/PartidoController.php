@@ -36,6 +36,7 @@ class PartidoController
                 'fecha'        => trim($_POST['fecha'] ?? ''),
                 'lugar'        => trim($_POST['lugar'] ?? ''),
             ];
+
             $errores = $this->validarProgramacion($partido);
 
             if (!$errores) {
@@ -47,6 +48,7 @@ class PartidoController
                     'fecha'        => $fecha->format('Y-m-d H:i:s'),
                     'lugar'        => $partido['lugar'] === '' ? null : $partido['lugar'],
                 ]);
+
                 flash('exito', 'Partido programado correctamente.');
                 redirigir('partido');
             }
@@ -56,7 +58,7 @@ class PartidoController
             'titulo'  => 'Programar partido',
             'partido' => $partido,
             'errores' => $errores,
-            'equipos' => $this->equipos->todos(),
+            'equipos' => $this->equiposConJugadores(),
         ]);
     }
 
@@ -64,8 +66,8 @@ class PartidoController
     {
         requerirAdmin();
 
-        $id      = (int) ($_GET['id'] ?? 0);
-        $actual  = $this->partidos->buscar($id);
+        $id     = (int) ($_GET['id'] ?? 0);
+        $actual = $this->partidos->buscar($id);
 
         if (!$actual || $actual['estado'] !== 'programado') {
             flash('error', 'Solo se pueden editar partidos programados.');
@@ -78,6 +80,7 @@ class PartidoController
             'fecha'        => date('Y-m-d\TH:i', strtotime($actual['fecha'])),
             'lugar'        => (string) $actual['lugar'],
         ];
+
         $errores = [];
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -87,7 +90,8 @@ class PartidoController
                 'fecha'        => trim($_POST['fecha'] ?? ''),
                 'lugar'        => trim($_POST['lugar'] ?? ''),
             ];
-            $errores = $this->validarProgramacion($partido);
+
+            $errores = $this->validarProgramacion($partido, $actual);
 
             if (!$errores) {
                 $fecha = DateTime::createFromFormat('Y-m-d\TH:i', $partido['fecha']);
@@ -98,6 +102,7 @@ class PartidoController
                     'fecha'        => $fecha->format('Y-m-d H:i:s'),
                     'lugar'        => $partido['lugar'] === '' ? null : $partido['lugar'],
                 ]);
+
                 flash('exito', 'Partido actualizado correctamente.');
                 redirigir('partido');
             }
@@ -108,7 +113,7 @@ class PartidoController
             'id'      => $id,
             'partido' => $partido,
             'errores' => $errores,
-            'equipos' => $this->equipos->todos(),
+            'equipos' => $this->equiposConJugadores(),
         ]);
     }
 
@@ -130,6 +135,7 @@ class PartidoController
             } else {
                 flash('error', 'No se pudo cancelar el partido.');
             }
+
             redirigir('partido');
         }
 
@@ -205,23 +211,67 @@ class PartidoController
         ]);
     }
 
-    private function validarProgramacion(array $datos): array
+    private function equiposConJugadores(): array
+    {
+        $equipos = $this->equipos->todos();
+
+        foreach ($equipos as &$equipo) {
+            $equipo['cantidad_jugadores'] = $this->jugadores->contarPorEquipo(
+                (int) $equipo['id']
+            );
+        }
+
+        unset($equipo);
+
+        return $equipos;
+    }
+
+    private function validarProgramacion(array $datos, ?array $actual = null): array
     {
         $errores = [];
 
         $localId     = filter_var($datos['local_id'], FILTER_VALIDATE_INT);
         $visitanteId = filter_var($datos['visitante_id'], FILTER_VALIDATE_INT);
 
-        if ($localId === false || !$this->equipos->buscar($localId)) {
+        $equipoLocal = null;
+        $equipoVisitante = null;
+
+        if ($localId === false || !($equipoLocal = $this->equipos->buscar($localId))) {
             $errores[] = 'Elige un equipo local válido.';
         }
 
-        if ($visitanteId === false || !$this->equipos->buscar($visitanteId)) {
+        if ($visitanteId === false || !($equipoVisitante = $this->equipos->buscar($visitanteId))) {
             $errores[] = 'Elige un equipo visitante válido.';
         }
 
         if ($localId !== false && $localId === $visitanteId) {
             $errores[] = 'Un equipo no puede jugar contra sí mismo.';
+        }
+
+        if ($equipoLocal) {
+            $cantidadLocal = $this->jugadores->contarPorEquipo($localId);
+
+            $esEquipoOriginal = $actual !== null
+                && (int) $actual['local_id'] === $localId;
+
+            if ($cantidadLocal < 5 && !$esEquipoOriginal) {
+                $errores[] = 'El equipo ' . $equipoLocal['nombre']
+                    . ' tiene ' . $cantidadLocal
+                    . ' jugadores. Se necesitan al menos 5 para programar un partido.';
+            }
+        }
+
+        if ($equipoVisitante && $visitanteId !== $localId) {
+            $cantidadVisitante = $this->jugadores->contarPorEquipo($visitanteId);
+
+            $esEquipoOriginal = $actual !== null
+                && (int) $actual['visitante_id'] === $visitanteId;
+
+            if ($cantidadVisitante < 5 && !$esEquipoOriginal) {
+                $errores[] = 'El equipo ' . $equipoVisitante['nombre']
+                    . ' tiene ' . $cantidadVisitante
+                    . ' jugadores. Se necesitan al menos 5 para programar un partido.';
+            }
         }
 
         $fecha = DateTime::createFromFormat('Y-m-d\TH:i', $datos['fecha']);

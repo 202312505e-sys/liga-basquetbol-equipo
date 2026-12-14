@@ -16,6 +16,17 @@ class Jugador
         return $stmt->fetchAll();
     }
 
+    
+    public function contarPorEquipo(int $equipoId): int
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT COUNT(*) FROM jugadores WHERE equipo_id = ?'
+        );
+        $stmt->execute([$equipoId]);
+
+        return (int) $stmt->fetchColumn();
+    }
+
     public function buscar(int $id): ?array
     {
         $stmt = $this->pdo->prepare('SELECT * FROM jugadores WHERE id = ?');
