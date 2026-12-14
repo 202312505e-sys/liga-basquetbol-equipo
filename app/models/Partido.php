@@ -30,6 +30,23 @@ class Partido
         return $this->pdo->query($sql)->fetchAll();
     }
 
+    /**
+     * Historial entre dos equipos: solo partidos jugados, sin importar
+     * quién fue local, del más reciente al más antiguo.
+     */
+    public function historialEntre(int $equipoA, int $equipoB): array
+    {
+        $sql = self::CONSULTA . " WHERE p.estado = 'jugado'
+                                  AND ((p.local_id = ? AND p.visitante_id = ?)
+                                    OR (p.local_id = ? AND p.visitante_id = ?))
+                                  ORDER BY p.fecha DESC";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([$equipoA, $equipoB, $equipoB, $equipoA]);
+
+        return $stmt->fetchAll();
+    }
+
     public function buscar(int $id): ?array
     {
         $stmt = $this->pdo->prepare(self::CONSULTA . ' WHERE p.id = ?');
