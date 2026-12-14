@@ -22,6 +22,61 @@ class PartidoController
         ]);
     }
 
+    public function historial(): void
+    {
+        $equipos   = $this->equipos->todos();
+        $envio     = isset($_GET['equipo_a']) || isset($_GET['equipo_b']);
+        $a         = trim((string) ($_GET['equipo_a'] ?? ''));
+        $b         = trim((string) ($_GET['equipo_b'] ?? ''));
+        $errores   = [];
+        $partidos  = [];
+        $resumen   = null;
+
+        if ($envio) {
+            $idA = filter_var($a, FILTER_VALIDATE_INT);
+            $idB = filter_var($b, FILTER_VALIDATE_INT);
+            $eqA = $idA === false ? null : $this->equipos->buscar($idA);
+            $eqB = $idB === false ? null : $this->equipos->buscar($idB);
+
+            if (!$eqA || !$eqB) {
+                $errores[] = 'Elige los dos equipos.';
+            } elseif ($idA === $idB) {
+                $errores[] = 'Elige dos equipos distintos.';
+            } else {
+                $partidos = $this->partidos->historialEntre($idA, $idB);
+                $resumen  = [
+                    'a'        => $eqA['nombre'],
+                    'b'        => $eqB['nombre'],
+                    'victoriasA' => 0,
+                    'victoriasB' => 0,
+                    'total'      => count($partidos),
+                ];
+
+                foreach ($partidos as $p) {
+                    $ganaLocal  = (int) $p['puntos_local'] > (int) $p['puntos_visitante'];
+                    $ganadorId  = $ganaLocal ? (int) $p['local_id'] : (int) $p['visitante_id'];
+
+                    if ($ganadorId === $idA) {
+                        $resumen['victoriasA']++;
+                    } else {
+                        $resumen['victoriasB']++;
+                    }
+                }
+            }
+        }
+
+        vista('partidos/historial', [
+            'titulo'   => 'Historial entre equipos',
+            'equipos'  => $equipos,
+            'a'        => $a,
+            'b'        => $b,
+            'envio'    => $envio,
+            'errores'  => $errores,
+            'partidos' => $partidos,
+            'resumen'  => $resumen,
+        ]);
+    }
+
     public function programar(): void
     {
         requerirAdmin();
