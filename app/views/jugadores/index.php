@@ -42,7 +42,6 @@
                 </tr>
             </thead>
             <tbody>
-<<<<<<< HEAD
             <?php foreach ($jugadores as $j): ?>
                 <tr>
                     <td><?= e($j['dorsal']) ?></td>
@@ -63,28 +62,6 @@
                     <?php endif; ?>
                 </tr>
             <?php endforeach; ?>
-=======
-                <?php foreach ($jugadores as $j): ?>
-                    <tr>
-                        <td><?= e($j['dorsal']) ?></td>
-                        <td><?= e($j['nombre'] . ' ' . $j['apellido']) ?></td>
-                        <td><?= e($j['posicion']) ?></td>
-                        <td><?= $j['estatura_cm'] !== null ? e($j['estatura_cm']) . ' cm' : '' ?></td>
-                        <td><?= e($j['fecha_nacimiento']) ?></td>
-                        <?php if (esAdmin()): ?>
-                            <td class="acciones">
-                                <a href="<?= e(url('jugador', 'editar', ['id' => $j['id']])) ?>">Editar</a>
-                                <form method="post" action="<?= e(url('jugador', 'eliminar')) ?>"
-                                    onsubmit="return confirm('¿Eliminar este jugador? También se borrarán sus estadísticas.');">
-                                    <?= csrfCampo() ?>
-                                    <input type="hidden" name="id" value="<?= e($j['id']) ?>">
-                                    <button class="boton-peligro" type="submit">Eliminar</button>
-                                </form>
-                            </td>
-                        <?php endif; ?>
-                    </tr>
-                <?php endforeach; ?>
->>>>>>> 5111687671ef65fadcff2a7863a6986a09731d42
             </tbody>
         </table>
     <?php endif; ?>
