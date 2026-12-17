@@ -78,4 +78,29 @@ class Estadistica
 
         return $stmt->fetchAll();
     }
+    public function promediosPorJugador(int $jugadorId): array
+    {
+        $sql = 'SELECT COUNT(id)                     AS partidos,
+                       COALESCE(SUM(puntos), 0)      AS total_puntos,
+                       COALESCE(SUM(rebotes), 0)     AS total_rebotes,
+                       COALESCE(SUM(asistencias), 0) AS total_asistencias,
+                       ROUND(AVG(puntos), 1)         AS prom_puntos,
+                       ROUND(AVG(rebotes), 1)        AS prom_rebotes,
+                       ROUND(AVG(asistencias), 1)    AS prom_asistencias
+                FROM estadisticas_jugador
+                WHERE jugador_id = ?';
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([$jugadorId]);
+
+        return $stmt->fetch() ?: [
+            'partidos'          => 0,
+            'total_puntos'      => 0,
+            'total_rebotes'     => 0,
+            'total_asistencias' => 0,
+            'prom_puntos'       => 0,
+            'prom_rebotes'      => 0,
+            'prom_asistencias'  => 0,
+        ];
+    }
 }
