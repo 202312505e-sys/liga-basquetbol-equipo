@@ -14,6 +14,7 @@ Todos los cambios relevantes de este proyecto se documentan en este archivo.
 - **Bloqueo tras intentos fallidos de inicio de sesión (#10 / PR #21):** Registro en `intentos_login` (`database/liga.sql`) y bloqueo temporal de 15 minutos tras 3 intentos fallidos.
 - **Buscador por nombre (#12 / PR #17):** Búsqueda y limpieza de filtros en los listados de equipos y jugadores.
 - **Perfil del jugador con promedios (#8 / PR #23):** Consulta de promedios en `app/models/Estadistica.php`, vista `app/views/jugadores/perfil.php` y enlaces desde jugadores y anotadores.
+- **Plantillas de GitHub (#3 / PR #22):** Plantilla de historia de usuario (`.github/ISSUE_TEMPLATE/historia.md`) y de Pull Request (`.github/pull_request_template.md`).
 - **Documentación y pruebas manuales (#4):** Registro de cambios en `CHANGELOG.md`, actualización de `README.md` y pruebas manuales de la versión `v1.1.0`.
 
 ### Notas de actualización

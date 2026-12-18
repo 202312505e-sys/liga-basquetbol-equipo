@@ -29,6 +29,7 @@ app/
 config/         database.example.php
 database/       liga.sql (local) y liga_hosting.sql (hosting)
 doc/            Documentación técnica (practica_liga.md) y diagramas
+.github/        Plantillas de issue (historia.md) y pull request (pull_request_template.md)
 CHANGELOG.md    Registro de cambios por versión
 ```
 
