@@ -1,3 +1,8 @@
+---
+name: Historia de usuario
+about: Plantilla para registrar una nueva historia de usuario
+title: "[H] "
+---
 # Historia de usuario
 
 Como [tipo de usuario], quiero [funcionalidad], para [beneficio].

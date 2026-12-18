@@ -1,6 +1,6 @@
 ## ¿Qué cambia este Pull Request?
 
-Describe brevemente los cambios realizados.&#x20;
+Describe brevemente los cambios realizados.
 
 ## ¿Qué issue cierra?
 
