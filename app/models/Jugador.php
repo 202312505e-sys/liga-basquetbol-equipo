@@ -8,12 +8,33 @@ class Jugador
         $this->pdo = (new Database())->getConexion();
     }
 
-    public function porEquipo(int $equipoId): array
+    public function porEquipo(int $equipoId, string $busqueda = ''): array
     {
-        $stmt = $this->pdo->prepare('SELECT * FROM jugadores WHERE equipo_id = ? ORDER BY dorsal');
-        $stmt->execute([$equipoId]);
+        if ($busqueda === '') {
+            $stmt = $this->pdo->prepare('SELECT * FROM jugadores WHERE equipo_id = ? ORDER BY dorsal');
+            $stmt->execute([$equipoId]);
+
+            return $stmt->fetchAll();
+        }
+
+        $sql = "SELECT * FROM jugadores
+                WHERE equipo_id = ? AND CONCAT(nombre, ' ', apellido) LIKE ?
+                ORDER BY dorsal";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([$equipoId, '%' . $busqueda . '%']);
 
         return $stmt->fetchAll();
+    }
+
+    
+    public function contarPorEquipo(int $equipoId): int
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT COUNT(*) FROM jugadores WHERE equipo_id = ?'
+        );
+        $stmt->execute([$equipoId]);
+
+        return (int) $stmt->fetchColumn();
     }
 
     public function buscar(int $id): ?array

@@ -35,7 +35,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 if ($c === 'inicio') {
-    vista('inicio', ['titulo' => 'Inicio']);
+    vista('inicio', [
+        'titulo'   => 'Inicio',
+        'proximos' => (new Partido())->proximos(5),
+    ]);
     exit;
 }
 
