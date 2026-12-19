@@ -10,9 +10,23 @@ class EquipoController
 
     public function index(): void
     {
+        $busqueda = trim($_GET['q'] ?? '');
+        $equipos  = $this->modelo->todos($busqueda);
+
+        $jugadores = new Jugador();
+
+        foreach ($equipos as &$equipo) {
+            $equipo['cantidad_jugadores'] = $jugadores->contarPorEquipo(
+                (int) $equipo['id']
+            );
+        }
+
+        unset($equipo);
+
         vista('equipos/index', [
-            'titulo'  => 'Equipos',
-            'equipos' => $this->modelo->todos(),
+            'titulo'   => 'Equipos',
+            'equipos'  => $equipos,
+            'busqueda' => $busqueda,
         ]);
     }
 

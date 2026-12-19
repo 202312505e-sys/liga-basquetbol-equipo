@@ -6,11 +6,18 @@ class Equipo
     public function __construct()
     {
         $this->pdo = (new Database())->getConexion();
-    }
-
-    public function todos(): array
+    }    
+    
+    public function todos(string $busqueda = ''): array
     {
-        return $this->pdo->query('SELECT * FROM equipos ORDER BY nombre')->fetchAll();
+        if ($busqueda === '') {
+            return $this->pdo->query('SELECT * FROM equipos ORDER BY nombre')->fetchAll();
+        }
+
+        $stmt = $this->pdo->prepare('SELECT * FROM equipos WHERE nombre LIKE ? ORDER BY nombre');
+        $stmt->execute(['%' . $busqueda . '%']);
+
+        return $stmt->fetchAll();
     }
 
     public function buscar(int $id): ?array

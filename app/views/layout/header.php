@@ -20,13 +20,20 @@
             <a href="<?= url('equipo') ?>">Equipos</a>
             <a href="<?= url('partido') ?>">Partidos</a>
             <a href="<?= url('estadistica', 'posiciones') ?>">Estadísticas</a>
+            <?php if (esAdmin()): ?>
+                <a href="<?= url('usuario') ?>">Usuarios</a>
+            <?php endif; ?>
+
             <?php if (estaLogueado()): ?>
                 <span class="usuario"><?= e($_SESSION['usuario_nombre']) ?></span>
+
+                <a href="<?= url('auth', 'cambiarPassword') ?>">Cambiar contraseña</a>
+
                 <form class="form-salir" method="post" action="<?= e(url('auth', 'logout')) ?>">
                     <?= csrfCampo() ?>
                     <button type="submit">Salir</button>
                 </form>
-                
+
             <?php else: ?>
                 <a href="<?= url('auth', 'login') ?>">Iniciar sesión</a>
                 <a href="<?= url('auth', 'registro') ?>">Registrarse</a>

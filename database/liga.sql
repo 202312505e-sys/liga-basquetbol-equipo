@@ -134,3 +134,17 @@ INSERT INTO estadisticas_jugador (partido_id, jugador_id, puntos, rebotes, asist
 -- 2. Ejecuta esto con el correo que usaste:
 --    UPDATE usuarios SET rol = 'admin' WHERE email = 'tu_correo@ejemplo.com';
 -- ==============================================================
+
+
+-- ==============================================================
+-- TABLA 6: intentos_login
+-- Registra los intentos fallidos y bloqueos temporales de acceso.
+-- ==============================================================
+
+CREATE TABLE intentos_login (
+    email VARCHAR(255) PRIMARY KEY,
+    intentos INT NOT NULL DEFAULT 0,
+    bloqueado_hasta DATETIME NULL,
+    actualizado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP
+);
