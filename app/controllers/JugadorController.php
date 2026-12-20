@@ -14,12 +14,35 @@ class JugadorController
 
     public function index(): void
     {
-        $equipo = $this->equipoDesdeUrl();
+        $equipo   = $this->equipoDesdeUrl();
+        $busqueda = trim($_GET['q'] ?? '');
 
         vista('jugadores/index', [
             'titulo'    => 'Jugadores de ' . $equipo['nombre'],
             'equipo'    => $equipo,
-            'jugadores' => $this->modelo->porEquipo((int) $equipo['id']),
+            'jugadores' => $this->modelo->porEquipo((int) $equipo['id'], $busqueda),
+            'busqueda'  => $busqueda,
+        ]);
+    }
+    
+    public function perfil(): void
+    {
+        $id      = (int) ($_GET['id'] ?? 0);
+        $jugador = $this->modelo->buscar($id);
+
+        if (!$jugador) {
+            flash('error', 'El jugador no existe.');
+            redirigir('equipo');
+        }
+
+        $equipo    = $this->equipos->buscar((int) $jugador['equipo_id']);
+        $promedios = (new Estadistica())->promediosPorJugador($id);
+
+        vista('jugadores/perfil', [
+            'titulo'    => $jugador['nombre'] . ' ' . $jugador['apellido'],
+            'jugador'   => $jugador,
+            'equipo'    => $equipo,
+            'promedios' => $promedios,
         ]);
     }
 
@@ -146,6 +169,10 @@ class JugadorController
     private function validar(array $datos, int $equipoId, int $jugadorId = 0): array
     {
         $errores = [];
+
+        if ($jugadorId === 0 && $this->modelo->contarPorEquipo($equipoId) >= 12) {
+            $errores[] = 'Este equipo ya tiene 12 jugadores. No puedes agregar más.';
+        }
 
         if ($datos['nombre'] === '') {
             $errores[] = 'El nombre es obligatorio.';

@@ -26,7 +26,7 @@
             <?php foreach ($anotadores as $i => $a): ?>
                 <tr>
                     <td><?= $i + 1 ?></td>
-                    <td><?= e($a['nombre'] . ' ' . $a['apellido']) ?></td>
+                    <td><a href="<?= e(url('jugador', 'perfil', ['id' => $a['id']])) ?>"><?= e($a['nombre'] . ' ' . $a['apellido']) ?></a></td>
                     <td><?= e($a['equipo']) ?></td>
                     <td><?= e($a['partidos']) ?></td>
                     <td><strong><?= e($a['total']) ?></strong></td>
