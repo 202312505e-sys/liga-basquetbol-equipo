@@ -1,75 +1,146 @@
-# Liga de Básquetbol
+-- ==============================================================
+-- Liga de Básquetbol: script para HOSTING en internet
+-- En un hosting la base de datos ya viene creada por el panel.
+-- Por eso este archivo NO crea ni borra la base: solo crea las
+-- tablas y agrega datos de ejemplo.
+-- ==============================================================
 
-Aplicación web para administrar una liga de básquetbol: equipos, jugadores, partidos, resultados con estadísticas, tabla de posiciones, máximos anotadores, historial entre equipos y perfil del jugador con promedios.
+-- Crear las tablas
 
-**Práctica Calificada – Universidad Tecnológica de los Andes (UTEA)**
+-- TABLA 1: usuarios (quienes entran al sistema) 
+CREATE TABLE usuarios (
+    id            INT AUTO_INCREMENT PRIMARY KEY,  -- PK AUTO INCREMENTAL
+    nombre        VARCHAR(100) NOT NULL,
+    email         VARCHAR(120) NOT NULL UNIQUE,    -- dos usuarios no pueden tener el mismo email
+    password_hash VARCHAR(255) NOT NULL,           -- contraseña ENCRIPTADA (nunca en texto plano)
+    rol           VARCHAR(20)  NOT NULL DEFAULT 'visitante'   -- 'admin' o 'visitante'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-- **Autor base (v1.0.0):** Denis Alexander Meza Huarcaya
-- **Equipo de desarrollo (v1.1.0):** Denis Alexander Meza Huarcaya, Israel Faraón Quispitupa Ccama (`ISRAELF91`) y Rodrigo (`Rodrigo-coder1`)
-- **Repositorio:** https://github.com/202312505e-sys/liga-basquetbol-equipo
-- **Sitio publicado:** https://liga-basquetbol.infinityfreeapp.com
+-- TABLA 2: equipos 
+CREATE TABLE equipos (
+    id          INT AUTO_INCREMENT PRIMARY KEY,
+    nombre      VARCHAR(100) NOT NULL UNIQUE,      -- no puede haber dos equipos con el mismo nombre
+    ciudad      VARCHAR(80)  NOT NULL,
+    entrenador  VARCHAR(100),                      -- sin NOT NULL = puede quedar vacío
+    fundado_en  INT                                -- año, por ejemplo 2010
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-## Tecnologías
+-- TABLA 3: jugadores 
+-- Cada jugador PERTENECE A UN equipo. Eso se guarda con una "clave foránea" (FK).
+CREATE TABLE jugadores (
+    id               INT AUTO_INCREMENT PRIMARY KEY,
+    equipo_id        INT NOT NULL,                 -- aquí se guarda el id del equipo del jugador
+    nombre           VARCHAR(80) NOT NULL,
+    apellido         VARCHAR(80) NOT NULL,
+    dorsal           INT NOT NULL,                 -- número de camiseta
+    posicion         VARCHAR(20),                  -- base, escolta, alero, ala-pivot, pivot
+    estatura_cm      INT,
+    fecha_nacimiento DATE,
 
-- PHP con arquitectura MVC propia, sin framework
-- MySQL con PDO
-- Apache (XAMPP) para trabajar en local
-- Git y GitHub
-- InfinityFree para la publicación
+    -- FOREIGN KEY (clave foránea): "equipo_id debe ser un id que EXISTA en la tabla equipos".
+    -- Así MySQL impide asignar un jugador a un equipo que no existe.
+    -- ON DELETE CASCADE: si borras un equipo, se borran también sus jugadores.
+    FOREIGN KEY (equipo_id) REFERENCES equipos(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-## Estructura del proyecto
+-- TABLA 4: partidos 
+-- Un partido lo juegan DOS equipos, por eso tiene DOS claves foráneas hacia equipos:
+-- una para el local y otra para el visitante.
+CREATE TABLE partidos (
+    id                INT AUTO_INCREMENT PRIMARY KEY,
+    local_id          INT NOT NULL,                -- id del equipo local
+    visitante_id      INT NOT NULL,                -- id del equipo visitante
+    fecha             DATETIME NOT NULL,
+    lugar             VARCHAR(120),
+    puntos_local      INT,                         -- vacío (NULL) hasta que se juegue
+    puntos_visitante  INT,
+    estado            VARCHAR(20) NOT NULL DEFAULT 'programado',   -- 'programado' o 'jugado'
 
-```text
-public/         Punto de entrada (index.php), css e imágenes
-app/
-  core/         Database y funciones de ayuda
-  controllers/  Controladores
-  models/       Modelos (consultas con PDO)
-  views/        Vistas
-config/         database.example.php
-database/       liga.sql (local) y liga_hosting.sql (hosting)
-doc/            Documentación técnica (practica_liga.md) y diagramas
-.github/        Plantillas de issue (historia.md) y pull request (pull_request_template.md)
-CHANGELOG.md    Registro de cambios por versión
-```
+    -- Sin "ON DELETE", MySQL NO deja borrar un equipo que ya tiene partidos
+    -- (protege el historial).
+    FOREIGN KEY (local_id)     REFERENCES equipos(id),
+    FOREIGN KEY (visitante_id) REFERENCES equipos(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-## Funcionalidades agregadas en v1.1.0
+-- TABLA 5: estadisticas_jugador 
+-- Une jugadores con partidos: cuántos puntos, rebotes y asistencias hizo
+-- UN jugador en UN partido. Por eso lleva dos claves foráneas.
+CREATE TABLE estadisticas_jugador (
+    id          INT AUTO_INCREMENT PRIMARY KEY,
+    partido_id  INT NOT NULL,
+    jugador_id  INT NOT NULL,
+    puntos      INT NOT NULL DEFAULT 0,
+    rebotes     INT NOT NULL DEFAULT 0,
+    asistencias INT NOT NULL DEFAULT 0,
 
-- **Próximos partidos en inicio** (`#9` / PR `#14`).
-- **Editar y cancelar partidos** (`#5` / PR `#15`).
-- **Cambio de contraseña del usuario autenticado** (`#13` / PR `#16`).
-- **Validación de equipos con 5 a 12 jugadores** (`#6` / PR `#18`).
-- **Rol de administrador y control de permisos** (`#7` / PR `#20`).
-- **Historial de enfrentamientos entre dos equipos** (`#11` / PR `#19`).
-- **Bloqueo temporal de inicio de sesión** por 15 minutos tras 3 intentos fallidos (`#10` / PR `#21`, tabla `intentos_login`).
-- **Buscador por nombre** en equipos y jugadores (`#12` / PR `#17`).
-- **Perfil del jugador con promedios** (`#8` / PR `#23`).
+    UNIQUE (partido_id, jugador_id),
+    FOREIGN KEY (partido_id) REFERENCES partidos(id)  ON DELETE CASCADE,
+    FOREIGN KEY (jugador_id) REFERENCES jugadores(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-## Instalación local
 
-1. Clonar o copiar el proyecto dentro de `htdocs` de XAMPP, en una carpeta llamada `liga-basquetbol-equipo` 
-2. Importar `database/liga.sql` desde phpMyAdmin o MySQL Workbench.
-3. Copiar `config/database.example.php` como `config/database.php` y completar las credenciales locales.
-4. Encender Apache y MySQL y abrir `http://localhost/liga-basquetbol-equipo/public/`.
+-- INSERT INTO 
+INSERT INTO equipos (nombre, ciudad, entrenador, fundado_en) VALUES
+ ('Halcones del Cusco', 'Cusco',    'Marco Quispe', 2010),   -- será el equipo id = 1
+ ('Pumas del Valle',    'Urubamba', 'Luis Condori', 2012),   -- id = 2
+ ('Cóndores Andinos',   'Sicuani',  'Rosa Huamán',  2015),   -- id = 3
+ ('Titanes de Wanchaq', 'Cusco',    'Jorge Mamani', 2018);   -- id = 4
 
-### Configuración de administrador
 
-Registrar un usuario desde la aplicación y ejecutar en la base de datos:
+INSERT INTO jugadores (equipo_id, nombre, apellido, dorsal, posicion, estatura_cm, fecha_nacimiento) VALUES
+ (1, 'Carlos', 'Ramos',   4,  'base',      178, '2000-03-14'),
+ (1, 'Diego',  'Paucar',  10, 'alero',     190, '1999-08-02'),
+ (2, 'Juan',   'Flores',  7,  'escolta',   184, '2001-05-21'),
+ (2, 'Andrés', 'Choque',  12, 'pivot',     201, '1998-11-30'),
+ (3, 'Miguel', 'Torres',  5,  'ala-pivot', 196, '2000-01-09'),
+ (3, 'Luis',   'Vargas',  8,  'base',      176, '2002-07-17'),
+ (4, 'Pedro',  'Salas',   9,  'alero',     188, '1999-12-25'),
+ (4, 'Raúl',   'Mendoza', 15, 'pivot',     203, '1997-04-04');
 
-```sql
-UPDATE usuarios SET rol = 'admin' WHERE email = 'tu_correo';
-```
+-- Partido 1: Halcones (1) local vs Pumas (2) visitante, ganó el local 82 a 75
+INSERT INTO partidos (local_id, visitante_id, fecha, lugar, puntos_local, puntos_visitante, estado) VALUES
+ (1, 2, '2026-10-05 19:00:00', 'Coliseo Cerrado',    82,   75,   'jugado'),
+ (3, 4, '2026-10-06 18:00:00', 'Coliseo de Sicuani', 68,   71,   'jugado'),
+ (1, 3, '2026-10-12 19:00:00', 'Coliseo Cerrado',    NULL, NULL, 'programado');
 
-### Actualización desde v1.0.0
+-- En el partido 1, el jugador 1 (Carlos Ramos) hizo 20 puntos, 5 rebotes y 8 asistencias
+INSERT INTO estadisticas_jugador (partido_id, jugador_id, puntos, rebotes, asistencias) VALUES
+ (1, 1, 20, 5, 8),
+ (1, 3, 18, 7, 2);
 
-Si ya tenías una base de datos local creada antes de la `v1.1.0`, ejecuta el bloque `CREATE TABLE intentos_login` incluido en `database/liga.sql` para habilitar el bloqueo por intentos fallidos de inicio de sesión.
 
-## Documentación
+-- ==============================================================
+-- PASO 4. Consultas para comprobar y entender (ejecútalas una por una)
+-- Selecciona UNA línea y pulsa el rayo con el cursor (⚡ "Execute current statement").
+-- ==============================================================
 
-- Documentación técnica: `doc/practica_liga.md`
-- Diagramas: `doc/diagramas/`
-- Historial de cambios: `CHANGELOG.md`
+-- Ver todos los equipos:
+--   SELECT * FROM equipos;
 
-## Estado
+-- Ver cada jugador con el NOMBRE de su equipo (aquí se ve para qué sirve la clave foránea):
+--   SELECT j.nombre, j.apellido, e.nombre AS equipo
+--   FROM jugadores j
+--   JOIN equipos e ON j.equipo_id = e.id;
 
-Versión `1.1.0` en cierre sobre la rama `develop`.
+-- Ver los partidos con los nombres de los dos equipos:
+--   SELECT l.nombre AS local, v.nombre AS visitante, p.puntos_local, p.puntos_visitante
+--   FROM partidos p
+--   JOIN equipos l ON p.local_id = l.id
+--   JOIN equipos v ON p.visitante_id = v.id;
+
+
+-- ==============================================================
+-- Cómo crear un administrador
+-- 1. Registra un usuario desde la pantalla "Registrarse".
+-- 2. Ejecuta esto con el correo que usaste:
+--    UPDATE usuarios SET rol = 'admin' WHERE email = 'tu_correo@ejemplo.com';
+-- ==============================================================
+
+-- Intentos fallidos y bloqueo temporal de inicio de sesión (v1.1.0)
+CREATE TABLE IF NOT EXISTS intentos_login (
+    email VARCHAR(255) PRIMARY KEY,
+    intentos INT NOT NULL DEFAULT 0,
+    bloqueado_hasta DATETIME NULL,
+    actualizado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
